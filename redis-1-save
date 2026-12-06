@@ -1,127 +1,27 @@
-Project Name: springbootredisdemo
+ public UserRequest getUserData(Integer id) {
 
-dependencies:
-<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-redis</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-validation</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
-		</dependency>
+        String redisKey = "user:" + id;
 
-		<dependency>
-			<groupId>org.projectlombok</groupId>
-			<artifactId>lombok</artifactId>
-			<optional>true</optional>
-		</dependency>
+        String json = stringRedisTemplate.opsForValue().get(redisKey);
 
-application.properties:
-spring.data.redis.host=localhost
-spring.data.redis.port=6379
+        if (json == null) {
+            return null;
+        }
 
-Starter class:
-package com.fsd;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-//redis-server
-//redis-cli
-//SHUTDOWN
-//redis-cli GET model:1011 | jq .
-@SpringBootApplication
-public class SpringbootredisdemoApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(SpringbootredisdemoApplication.class, args);
-	}
-
-}
-
-
-//dto
-package com.fsd.dto;
-
-import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class ModelRequest {
-
-    private int id;
-
-    @NotBlank
-    private String name;
-
-    @NotBlank
-    private String job;
-}
-
-//Service:
-package com.fsd.service;
-
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-import com.fsd.dto.ModelRequest;
-
-import lombok.RequiredArgsConstructor;
-import tools.jackson.databind.ObjectMapper;
-
-@Service
-@RequiredArgsConstructor
-public class RedisService {
-
-    private final StringRedisTemplate redisTemplate;
-    private final ObjectMapper objectMapper;
-
-    // SAVE: Store the complete model as JSON.
-    public void saveModel(ModelRequest model) {
-
-        String redisKey = "model:" + model.getId();
-
-        String json = objectMapper.writeValueAsString(model);
-
-        redisTemplate.opsForValue().set(redisKey, json);
+        return objectMapper.readValue(json, UserRequest.class);
     }
-}
 
 
-//Controller:
-package com.fsd.controller;
+// GET: Retrieve User Data from Redis
+    @GetMapping("/{id}")
+    public ResponseEntity<UserRequest> getUserData(
+            @PathVariable Integer id) {
 
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+        UserRequest user = userRedisService.getUserData(id);
 
-import com.fsd.dto.ModelRequest;
-import com.fsd.service.RedisService;
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
 
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-
-@RestController
-@RequestMapping("/api/cache")
-@RequiredArgsConstructor
-public class RedisController {
-
-    private final RedisService redisService;
-
-    @PostMapping("/save")
-    public String saveModel(@Valid @RequestBody ModelRequest model) {
-
-        redisService.saveModel(model);
-
-        return "Model saved successfully with ID: " + model.getId();
+        return ResponseEntity.ok(user);
     }
-}
