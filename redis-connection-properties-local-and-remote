@@ -1,0 +1,29 @@
+#Remote
+spring.application.name=tch-settlement-cache
+server.port=${SERVER_PORT:8080}
+# Redis connection details
+spring.data.redis.host=${REDIS_HOST:.......}
+spring.data.redis.port=${REDIS_PORT:6379}
+spring.data.redis.username=${REDIS_USERNAME:.....}
+spring.data.redis.password=${REDIS_PASSWORD:.....}
+spring.data.redis.database=${REDIS_DATABASE:0}
+spring.data.redis.connect-timeout=${REDIS_CONNECT_TIMEOUT:2s}
+spring.data.redis.timeout=${REDIS_TIMEOUT:2s}
+spring.data.redis.ssl.enabled=${REDIS_SSL_ENABLED:false}
+# Default cache lifetime
+app.redis.ttl-seconds=${REDIS_TTL_SECONDS:86400}
+
+
+# ==========================================
+# LOCAL SPRING BOOT APPLICATION
+
+# spring.application.name=tch-settlement-cache
+# server.port=${SERVER_PORT:8080}
+# spring.data.redis.host=${REDIS_HOST:localhost}
+# spring.data.redis.port=${REDIS_PORT:6379}
+# spring.data.redis.database=${REDIS_DATABASE:0}
+# spring.data.redis.connect-timeout=${REDIS_CONNECT_TIMEOUT:2s}
+# spring.data.redis.timeout=${REDIS_TIMEOUT:2s}
+# spring.data.redis.ssl.enabled=false
+# app.redis.ttl-seconds=${REDIS_TTL_SECONDS:86400}
+
