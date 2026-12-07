@@ -1,27 +1,34 @@
- public UserRequest getUserData(Integer id) {
+public boolean updateUserData(UserRequest userRequest)
+        throws JsonProcessingException {
 
-        String redisKey = "user:" + id;
+    String redisKey = "user:" + userRequest.getId();
 
-        String json = stringRedisTemplate.opsForValue().get(redisKey);
-
-        if (json == null) {
-            return null;
-        }
-
-        return objectMapper.readValue(json, UserRequest.class);
+    if (!Boolean.TRUE.equals(redisTemplate.hasKey(redisKey))) {
+        return false;
     }
 
+    String json = objectMapper.writeValueAsString(userRequest);
 
-// GET: Retrieve User Data from Redis
-    @GetMapping("/{id}")
-    public ResponseEntity<UserRequest> getUserData(
-            @PathVariable Integer id) {
+    redisTemplate.opsForValue().set(redisKey, json);
 
-        UserRequest user = userRedisService.getUserData(id);
+    return true;
+}
 
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
 
-        return ResponseEntity.ok(user);
+@PutMapping("/{id}")
+public ResponseEntity<String> updateUserData(
+        @PathVariable Integer id,
+        @Valid @RequestBody UserRequest userRequest)
+        throws JsonProcessingException {
+
+    userRequest.setId(id);
+
+    boolean updated = userRedisService.updateUserData(userRequest);
+
+    if (!updated) {
+        return ResponseEntity.notFound().build();
     }
+
+    return ResponseEntity.ok(
+            "User Data updated successfully with ID: " + id);
+}
