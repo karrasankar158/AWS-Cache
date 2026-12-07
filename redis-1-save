@@ -1,34 +1,5 @@
-public boolean updateUserData(UserRequest userRequest)
-        throws JsonProcessingException {
-
-    String redisKey = "user:" + userRequest.getId();
-
-    if (!Boolean.TRUE.equals(redisTemplate.hasKey(redisKey))) {
-        return false;
-    }
-
-    String json = objectMapper.writeValueAsString(userRequest);
-
-    redisTemplate.opsForValue().set(redisKey, json);
-
-    return true;
-}
-
-
-@PutMapping("/{id}")
-public ResponseEntity<String> updateUserData(
-        @PathVariable Integer id,
-        @Valid @RequestBody UserRequest userRequest)
-        throws JsonProcessingException {
-
-    userRequest.setId(id);
-
-    boolean updated = userRedisService.updateUserData(userRequest);
-
-    if (!updated) {
-        return ResponseEntity.notFound().build();
-    }
-
-    return ResponseEntity.ok(
-            "User Data updated successfully with ID: " + id);
-}
+SET source:2027 "{\"id\":2027,\"name\":\"Sankar\",\"job\":\"Java Developer\"}"
+redis-cli --raw GET source:2027 | python -m json.tool
+EXPIRE source:2027 35
+TTL source:2027
+GET source:2027 (again)
