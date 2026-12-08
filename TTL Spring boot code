@@ -1,0 +1,21 @@
+// TTL: Automatically remove the user after 35 seconds.
+public boolean setUserTTL(int id) {
+
+    String redisKey = "user:" + id;
+
+    return Boolean.TRUE.equals(
+        redisTemplate.expire(redisKey, Duration.ofSeconds(35))
+    );
+}
+
+@PutMapping("/{id}/ttl")
+public String setUserTTL(@PathVariable int id) {
+
+    boolean updated = redisService.setUserTTL(id);
+
+    if (!updated) {
+        return "User not found with ID: " + id;
+    }
+
+    return "User will expire automatically after 35 seconds. ID: " + id;
+}
