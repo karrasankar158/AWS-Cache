@@ -1,0 +1,11 @@
+Access ElastiCache locally using a VPC
+
+Windows CMD
+    |
+    | SSH Tunnel
+    v
+EC2 Public IP
+    |
+    | Private VPC Connection
+    v
+AWS ElastiCache Redis
