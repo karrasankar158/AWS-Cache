@@ -1,0 +1,5 @@
+SET source:2027 "{\"id\":2027,\"name\":\"Sankar\",\"job\":\"Java Developer\"}"
+redis-cli --raw GET source:2027 | python -m json.tool
+EXPIRE source:2027 35
+TTL source:2027
+GET source:2027 (again)

@@ -1,0 +1,3 @@
+powershell -Command "Test-NetConnection <Public-IP> -Port <Redis-port>"
+
+Means Redis connectivity is succeeded: TcpTestSucceeded : True
